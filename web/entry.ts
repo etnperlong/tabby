@@ -40,6 +40,8 @@ window['bootstrapTabby'] = async function bootstrap (options: BootstrapOptions):
         enableProdMode()
     }
 
+    window['pluginModules'] = pluginModules
+
     const module = getRootModule(pluginModules)
     window['rootModule'] = module
 
