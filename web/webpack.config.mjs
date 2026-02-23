@@ -1,7 +1,19 @@
+import * as fs from 'fs'
 import * as path from 'path'
 import * as url from 'url'
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url))
 
+import { createEs2015LinkerPlugin } from '@angular/compiler-cli/linker/babel'
+const linkerPlugin = createEs2015LinkerPlugin({
+    linkerJitMode: true,
+    fileSystem: {
+        resolve: path.resolve,
+        exists: fs.existsSync,
+        dirname: path.dirname,
+        relative: path.relative,
+        readFile: fs.readFileSync,
+    },
+})
 
 const externals = {}
 for (const key of [
@@ -49,7 +61,7 @@ const config = {
             stream: path.join(__dirname, 'node_modules/stream-browserify/index.js'),
             assert: path.join(__dirname, 'node_modules/assert/assert.js'),
             constants: path.join(__dirname, 'node_modules/constants-browserify/constants.json'),
-            util: path.join(__dirname, 'node_modules/util/util.js'),
+            util: path.join(__dirname, 'util-browser.js'),
         },
     },
     module: {
@@ -61,6 +73,18 @@ const config = {
                     options: {
                         configFile: path.resolve(__dirname, 'tsconfig.json'),
                     },
+                },
+            },
+            {
+                test: /\.(m?)js$/,
+                loader: 'babel-loader',
+                options: {
+                    plugins: [linkerPlugin],
+                    compact: false,
+                    cacheDirectory: true,
+                },
+                resolve: {
+                    fullySpecified: false,
                 },
             },
             { test: /\.scss$/, use: ['style-loader', 'css-loader', 'sass-loader'] },
