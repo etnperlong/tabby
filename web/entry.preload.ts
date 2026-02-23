@@ -13,12 +13,15 @@ const mocks = {}
 const modules = {}
 
 const customRequire = path => {
-    if (mocks[path]) {
-        console.log(':: mock', path)
-        return mocks[path]
+    // Node.js built-ins can be referenced with the explicit 'node:' prefix
+    // (e.g. 'node:url'). Strip it so lookups hit the existing registrations.
+    const key = path.startsWith('node:') ? path.slice(5) : path
+    if (mocks[key]) {
+        console.log(':: mock', key)
+        return mocks[key]
     }
-    if (modules[path]) {
-        return modules[path]
+    if (modules[key]) {
+        return modules[key]
     }
     throw new Error(`Attempted to require ${path}`)
 }
